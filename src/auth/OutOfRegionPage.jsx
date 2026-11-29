@@ -4,7 +4,7 @@ import AuthShell from './AuthShell.jsx'
 
 export default function OutOfRegionPage() {
   return (
-    <AuthShell title="Not available here" subtitle="MTN TV+ is only available on the MTN network in Ghana.">
+    <AuthShell title="Not available here" subtitle="MTN TV+ is only available on the MTN network in South Sudan.">
       <p className="text-[13px] text-white/60 md:text-[calc(15*var(--d))]">
         Connect with MTN mobile data and try again.{' '}
         <Link to="/signin" className="font-semibold text-brand hover:underline">

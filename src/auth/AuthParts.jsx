@@ -4,7 +4,7 @@ import { useRef, useState } from 'react'
 import { env } from '@/app-settings/env.js'
 import { cleanNumber } from './phone-number.js'
 
-// Phone number box with the country code shown in front (+233 for Ghana)
+// Phone number box with the country code shown in front (+211 for South Sudan)
 export function PhoneNumberInput({ value, onChange, onEnter, autoFocus }) {
   return (
     <label className="flex h-12 items-center gap-3 rounded-xl border border-white/15 bg-white/10 px-4 focus-within:border-brand md:h-[calc(60*var(--d))] md:gap-[calc(14*var(--d))] md:rounded-[calc(14*var(--d))] md:px-[calc(20*var(--d))]">
@@ -17,7 +17,7 @@ export function PhoneNumberInput({ value, onChange, onEnter, autoFocus }) {
         inputMode="numeric" // phones show the number keypad
         autoComplete="tel-national"
         autoFocus={autoFocus}
-        placeholder="e.g. 0244123456"
+        placeholder="e.g. 922098765"
         aria-label="Phone number"
         className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-white/35 md:text-[calc(18*var(--d))]"
       />

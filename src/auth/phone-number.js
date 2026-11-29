@@ -1,12 +1,20 @@
-// Phone numbers. Users type the local Ghana form, 10 digits starting with 0 (e.g. 0244123456).
-// The server's username for that number is the operator prefix + the number (e.g. "amngh0244123456"),
-// and the login name adds "@operator" (e.g. "amngh0244123456@afriplaymtnghana").
+// Phone numbers (MTN South Sudan, from the PM's brief): users type ONLY their 9-digit number,
+// which must start with 9 (e.g. 922098765) — no country code, no leading 0.
+// The server's username for that number is the operator prefix + the number (e.g. "mtnss922098765"),
+// and the login name adds "@operator" (e.g. "mtnss922098765@mtnssd").
 import { operator } from '@/app-settings/operators.js'
 
-// Keep only digits, at most 10 (what the number box allows)
-export const cleanNumber = (typed) => typed.replace(/\D/g, '').slice(0, 10)
+const LENGTH = 9
 
-export const isValidNumber = (number) => /^0\d{9}$/.test(number)
+// Keep only digits, at most 9. Also forgives what people often paste or type out of habit:
+// "+211 922 098 765" → "922098765", "0922098765" → "922098765".
+export function cleanNumber(typed) {
+  let digits = typed.replace(/\D/g, '')
+  if (digits.length > LENGTH && digits.startsWith('211')) digits = digits.slice(3)
+  return digits.replace(/^0+/, '').slice(0, LENGTH)
+}
+
+export const isValidNumber = (number) => /^9\d{8}$/.test(number)
 
 export const usernameFor = (number) => `${operator.username_prefix}${number}`
 

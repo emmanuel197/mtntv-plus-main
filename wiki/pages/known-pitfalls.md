@@ -114,3 +114,10 @@ AfriPlay render order: banners → 1st VOD category → 1st channel category →
 - The CRM answers a wrong code with `status != ok` and the text "invalid OTP" — show our own wording.
 - Code boxes: work out each change from a ref holding the latest six digits, not from what was on screen last time. Otherwise fast typing (or a phone filling in the SMS code) overwrites box 1.
 - Renaming a `src/` folder on Windows fails with "Permission denied" while a dev server or the editor is watching it. Stop the servers first, or copy the folder and then delete the old one.
+
+## MTN TV+ operator (from the PM, 2026-11-29)
+- `mtnssd`, id 233, prefix `mtnss` (MTN South Sudan; the server answers `country: "ss"`). Username = prefix + 9-digit number starting with 9 (`mtnss922098765`); login name = username + `@mtnssd`. Country code +211 (assumed, open question 11).
+- Test number `999999999` → `mtnss999999999` is flagged `superuser: true`: no network check, no SMS code. Sign-up, login v2, return to the page and sign-out all verified live 2026-11-29. The zeros forms (`000000000`, `0000000000`) are not flagged.
+- A test number is flagged per operator + username (WONA's `0000000000` works only as `ecozw0000000000` on `econetzw`). It doesn't carry over to other operators.
+- The shared default password is the same on `mtnssd` as in `.env.local`.
+

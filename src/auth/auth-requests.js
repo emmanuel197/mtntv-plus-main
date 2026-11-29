@@ -48,7 +48,7 @@ async function sendCode(number) {
 
 // ── Step 1 (number page): returns { next: 'code' } or { next: 'done' } or { error } ──
 export async function startSignInOrUp(number, { isSignUp }) {
-  if (!isValidNumber(number)) return { error: 'Enter your 10-digit number, e.g. 0244123456' }
+  if (!isValidNumber(number)) return { error: 'Enter your 9-digit number starting with 9, e.g. 922098765' }
   rememberNumber(number)
   try {
     const network = await checkNetwork(number)
