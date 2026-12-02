@@ -66,7 +66,7 @@ export default function VerifyCodePage() {
           {busy ? 'Verifying…' : 'Done'}
         </YellowButton>
         <div className="flex items-center justify-between text-[13px] md:text-[calc(15*var(--d))]">
-          <Link to={`/${isSignUp ? 'signup' : 'signin'}${search}`} className="text-white/60 hover:text-white">
+          <Link to={`/${isSignUp ? 'signup' : 'signin'}${search}`} state={{ changeNumber: true }} className="text-white/60 hover:text-white">
             Change number
           </Link>
           {wait > 0 ? (

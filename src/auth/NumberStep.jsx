@@ -11,14 +11,16 @@ import AuthShell from './AuthShell.jsx'
 import { PhoneNumberInput, YellowButton, ErrorLine } from './AuthParts.jsx'
 import { startSignInOrUp, checkRegion } from './auth-requests.js'
 import { isSignedIn } from './session.js'
-import { pendingNumber } from './phone-number.js'
+import { pendingNumber, forgetNumber } from './phone-number.js'
 import { destinationFrom, goTo } from './destination.js'
 
 export default function NumberStep({ isSignUp }) {
   const navigate = useNavigate()
-  const { search } = useLocation()
+  const { search, state } = useLocation()
   const destination = destinationFrom(search)
-  const [number, setNumber] = useState(pendingNumber()) // keep what they typed if they come back
+  // Empty, except when coming back from the code screen's "Change number" (then show what they typed).
+  // Never pre-filled otherwise: a number left in the box could let the next person sign in as someone else.
+  const [number, setNumber] = useState(() => (state?.changeNumber ? pendingNumber() : ''))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
@@ -42,7 +44,10 @@ export default function NumberStep({ isSignUp }) {
     const result = await startSignInOrUp(number, { isSignUp })
     setBusy(false)
     if (result.error) return setError(result.error)
-    if (result.next === 'done') return goTo(destination)
+    if (result.next === 'done') {
+      forgetNumber() // signed in without a code (test numbers): nothing to keep
+      return goTo(destination)
+    }
     navigate(`/verify-code${search}`, { state: { isSignUp } })
   }
 

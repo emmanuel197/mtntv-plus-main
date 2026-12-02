@@ -14,7 +14,7 @@ import { crmApi, crmWithAppLogin } from '@/server-connection/crm-api.js'
 import { clientApi } from '@/server-connection/client-api.js'
 import { deviceId, deviceInfo } from '@/server-connection/device.js'
 import { saveSession, clearSession, getSession } from './session.js'
-import { isValidNumber, usernameFor, loginNameFor, rememberNumber } from './phone-number.js'
+import { isValidNumber, usernameFor, loginNameFor, rememberNumber, forgetNumber } from './phone-number.js'
 
 const SOMETHING_WENT_WRONG = 'Oops! Something went wrong. Please try again.'
 const WRONG_CODE = "That code isn't right. Check the SMS and try again."
@@ -126,6 +126,9 @@ function loginErrorMessage(body) {
     return `Too many attempts. Try again in ${minutes} minute${minutes === 1 ? '' : 's'}`
   }
   if (body?.code === 3010) return "We couldn't sign in to this number. Please try again or contact support."
+  // The server allows only so many devices of each kind (phones, computers) per account
+  if (/device limit/i.test(body?.data?.message || body?.message || ''))
+    return 'This number is already signed in on too many devices of this kind. Sign out on one of them, or contact MTN support, then try again.'
   const message = body?.data?.message || body?.message
   return typeof message === 'string' && message.trim() ? message : 'Invalid login details'
 }
@@ -176,5 +179,6 @@ export async function signOut() {
     // signing out locally still matters even if the server can't be reached
   } finally {
     clearSession()
+    forgetNumber() // the next person starts with an empty number box
   }
 }

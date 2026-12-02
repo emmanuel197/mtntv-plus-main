@@ -80,7 +80,7 @@ export default function WatchPage() {
       </div>
 
       {state.step === 'playing' ? (
-        <VideoPlayer src={state.src} onFatalError={playerFailed} onPlayingChange={setVideoPlaying} />
+        <VideoPlayer src={state.src} onFatalError={playerFailed} onPlayingChange={setVideoPlaying} controlsVisible={!hideBar} />
       ) : (
         <div className="flex flex-1 items-center justify-center px-8 text-center">
           {(state.step === 'checking' || state.step === 'loading') && (

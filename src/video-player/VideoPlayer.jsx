@@ -8,6 +8,7 @@
 //   - browsers block autoplay with sound: if that happens, start muted (the person can unmute)
 import { useEffect, useRef, useState } from 'react'
 import Hls from 'hls.js'
+import { Pause, Play } from 'lucide-react'
 
 // Retry a failed stream-list download up to 6 times, waiting 1 s, 2 s, 4 s… (at most 8 s) between tries
 const RETRY_PATIENTLY = {
@@ -20,21 +21,30 @@ const RETRY_PATIENTLY = {
 }
 
 // onPlayingChange(true/false) tells the page when the video starts or stops (the watch page hides
-// its title bar only while the video is playing)
-export default function VideoPlayer({ src, onFatalError, onPlayingChange }) {
+// its title bar only while the video is playing).
+// controlsVisible: the page's "show the controls now" (false after a few seconds without movement);
+// the big play/pause button in the middle follows it, and always shows while paused.
+export default function VideoPlayer({ src, onFatalError, onPlayingChange, controlsVisible = true }) {
   const videoRef = useRef(null)
   const [mutedStart, setMutedStart] = useState(false)
+  const [playing, setPlaying] = useState(false)
 
   useEffect(() => {
     const video = videoRef.current
-    if (!video || !onPlayingChange) return
-    const playing = () => onPlayingChange(true)
-    const stopped = () => onPlayingChange(false)
-    video.addEventListener('playing', playing)
+    if (!video) return
+    const started = () => {
+      setPlaying(true)
+      onPlayingChange?.(true)
+    }
+    const stopped = () => {
+      setPlaying(false)
+      onPlayingChange?.(false)
+    }
+    video.addEventListener('playing', started)
     video.addEventListener('pause', stopped)
     video.addEventListener('ended', stopped)
     return () => {
-      video.removeEventListener('playing', playing)
+      video.removeEventListener('playing', started)
       video.removeEventListener('pause', stopped)
       video.removeEventListener('ended', stopped)
     }
@@ -103,10 +113,33 @@ export default function VideoPlayer({ src, onFatalError, onPlayingChange }) {
     setMutedStart(false)
   }
 
+  const togglePlay = () => {
+    const video = videoRef.current
+    if (video.paused) video.play().catch(() => {})
+    else video.pause()
+  }
+  const showCentreButton = !playing || controlsVisible
+
   return (
     <div className="relative size-full bg-black">
       {/* playsInline: phones play it in the page instead of forcing their own full-screen player */}
       <video ref={videoRef} controls playsInline className="size-full object-contain" />
+
+      {/* Big play/pause in the middle — much easier to hit on a phone than the small one in the corner */}
+      <button
+        type="button"
+        onClick={togglePlay}
+        aria-label={playing ? 'Pause' : 'Play'}
+        className={`absolute top-1/2 left-1/2 flex size-16 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm transition-opacity duration-300 hover:bg-black/70 md:size-[calc(96*var(--d))] ${
+          showCentreButton ? 'opacity-100' : 'pointer-events-none opacity-0'
+        }`}
+      >
+        {playing ? (
+          <Pause className="size-7 md:size-[calc(40*var(--d))]" fill="currentColor" />
+        ) : (
+          <Play className="ml-1 size-7 md:size-[calc(40*var(--d))]" fill="currentColor" />
+        )}
+      </button>
       {mutedStart && (
         <button
           type="button"

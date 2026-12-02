@@ -140,3 +140,9 @@ AfriPlay render order: banners → 1st VOD category → 1st channel category →
 - Pictures: `v1/global/images/{id}?accessKey=` works for `image_id`, `image_store_id` and channel logo ids.
 - Home banners (`users/{uid}/banners`) are mostly bundle adverts with internal titles ("MTN-HOME-2") and no link. Not used for the hero; the hero uses the "Current/Latest on MTN TV+" category.
 
+## Devices (mtnssd, 2026-12-02)
+- Each login registers its `device` id on the account. The server caps devices **per kind**: `device_class` Mobile and Desktop are counted separately. Over the cap, login v2 answers the message "subscriber reached device limit" (the app now shows its own wording).
+- List: `GET v1/mtnssd/users/{uid}/devices` → `{id, uid, device_class, device_type:{uid}}`. Remove: `DELETE v1/mtnssd/users/{uid}/devices/{id}` → 204; the device the request itself is signed in with can't be removed (code 1040 "Can't delete a currently used device"). Logout does **not** free the slot.
+- Our web app sends `device_class` Mobile from phone browsers and Desktop from computers (`server-connection/device.js`), so phone-browser logins share the phone allowance with the MTN apps.
+- A device-management screen (list + remove, from any other device) could use these calls later. Not built.
+

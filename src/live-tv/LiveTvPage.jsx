@@ -5,7 +5,7 @@
 //
 // Vertical spacing (Figma minus the phone's 47px clock bar):
 //   chips 57px from the top · thin line · featured block · list title · thin line · channel rows
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import LiveCategoryChips from './LiveCategoryChips.jsx'
 import FeaturedLiveProgram from './FeaturedLiveProgram.jsx'
 import LiveChannelRow from './LiveChannelRow.jsx'
@@ -19,6 +19,7 @@ export default function LiveTvPage() {
   const [category, setCategory] = useState('All')
   // null = nothing tapped yet → the first row in the list counts as selected (as in Figma)
   const [selectedId, setSelectedId] = useState(null)
+  const featuredRef = useRef(null)
   const { data, loading, error, retry } = useLiveTv()
 
   // Desktop gets its own page; only one of the two is ever drawn.
@@ -33,6 +34,13 @@ export default function LiveTvPage() {
   const featuredProgram = featuredFrom(visibleChannels.find((c) => c.id === activeId))
   const showFeatured = Boolean(featuredProgram)
   const listTitle = category === 'All' ? 'All Live Channels' : category
+
+  // Tapping a channel shows it in the featured block at the top — scroll back up to it, so its
+  // Watch Now button is right there (the rows further down have no Watch Now of their own)
+  const pickChannel = (id) => {
+    setSelectedId(id)
+    requestAnimationFrame(() => featuredRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+  }
 
   const chooseCategory = (name) => {
     setCategory(name)
@@ -52,7 +60,8 @@ export default function LiveTvPage() {
       <div className="mt-3 border-t border-white/5" />
 
       {showFeatured && (
-        <div className="mt-[30px]">
+        // scroll-mt: stop just below the floating logo bar instead of under it
+        <div ref={featuredRef} className="mt-[30px] scroll-mt-[70px]">
           <FeaturedLiveProgram program={featuredProgram} />
         </div>
       )}
@@ -65,7 +74,7 @@ export default function LiveTvPage() {
 
       <div className="mt-[17px] flex flex-col gap-4">
         {visibleChannels.map((c) => (
-          <LiveChannelRow key={c.id} channel={c} selected={c.id === activeId} onSelect={() => setSelectedId(c.id)} />
+          <LiveChannelRow key={c.id} channel={c} selected={c.id === activeId} onSelect={() => pickChannel(c.id)} />
         ))}
       </div>
     </div>
