@@ -1,7 +1,8 @@
 // Everything on a details page once we know which title it is. Used by both MovieDetailsPage
 // and SeriesDetailsPage (they only differ in the Episodes part, which shows when the title has seasons).
 // Order (as WONA): hero → Episodes (series only) → Cast → More Like This.
-// Watch Now, Trailer and episodes open the watch page (video-player/WatchPage.jsx), which checks the bundle.
+// Watch Now, Trailer and episodes open the watch page (video-player/WatchPage.jsx), which checks the
+// bundle and plays the video. A series' Watch Now and Trailer use its first episode.
 // "+ My Stuff" adds to / removes from the shared My Stuff list (my-account/my-stuff-store.js).
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
@@ -17,15 +18,18 @@ import { DesktopCastList, PhoneCastList } from './CastList.jsx'
 import { DesktopTitleCard, PhoneTitleCard } from './TitleCard.jsx'
 import FlashMessage from './FlashMessage.jsx'
 import { useFlashMessage } from './useFlashMessage.js'
-import { getMoreLikeThis } from './movies-sample-data.js'
 
-export default function TitleDetails({ details }) {
+export default function TitleDetails({ details, moreLikeThis = [] }) {
   const isDesktop = useIsDesktop()
   const inMyStuff = useIsInMyStuff(details.id)
   const [seasonIndex, setSeasonIndex] = useState(0)
   const [message, flash] = useFlashMessage()
   const navigate = useNavigate()
-  const moreLikeThis = getMoreLikeThis(details.id)
+  const isShow = details.type === 'show'
+  const firstEpisode = details.seasons?.[0]?.episodes?.[0]
+  // The server's episode names often include the series already ("Dare To Marry S1:E1"): don't say it twice
+  const episodeName = (ep) => (ep.title?.includes(details.title) ? ep.title : `${details.title} · E${ep.number} ${ep.title}`)
+  const playEpisode = (ep) => navigate(watchPath('episode', ep.id, episodeName(ep)))
 
   // The browser doesn't scroll up by itself when the address changes, so opening a title from
   // "More Like This" would land half-way down the new page — jump to the top ourselves
@@ -36,9 +40,15 @@ export default function TitleDetails({ details }) {
   const heroProps = {
     details,
     inMyStuff,
-    // A series' Watch Now starts its first episode
-    onWatch: () => navigate(watchPath(details.seasons ? 'episode' : 'movie', details.id, details.title)),
-    onTrailer: () => navigate(watchPath('trailer', details.id, details.title)),
+    onWatch: () => {
+      if (!isShow) return navigate(watchPath('movie', details.uid || details.id, details.title))
+      if (firstEpisode) playEpisode(firstEpisode)
+      else flash('No episodes yet')
+    },
+    onTrailer: () => {
+      if (!isShow) return navigate(watchPath('trailer', details.id, `${details.title} · Trailer`))
+      if (firstEpisode) navigate(watchPath('episode-trailer', firstEpisode.id, `${details.title} · Trailer`))
+    },
     onToggleMyStuff: () => {
       // Save the catalogue record (poster, title, year…), which is what the My Stuff page shows
       const record = Object.values(titles).find((t) => t.id === details.id) ?? details
@@ -49,7 +59,7 @@ export default function TitleDetails({ details }) {
     seasons: details.seasons,
     seasonIndex,
     onSeasonChange: setSeasonIndex,
-    onPlay: (ep) => navigate(watchPath('episode', ep.id, `${details.title} · E${ep.number} ${ep.title}`)),
+    onPlay: playEpisode,
   }
 
   if (isDesktop) {

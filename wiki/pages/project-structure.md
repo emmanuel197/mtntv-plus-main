@@ -5,7 +5,7 @@
 ## Stack
 - React 19 + Vite 7 (`npm create vite@7`, `react` template), ESLint from the template.
 - Tailwind CSS 4 via `@tailwindcss/vite`; tokens in `src/styles/design-tokens.css` under `@theme static` (values from Figma; see `figma-designs.md`).
-- DM Sans via `@fontsource-variable/dm-sans` (self-hosted variable font).
+- MTN Brighter Sans, self-hosted: 12 `.woff2` files in `src/styles/fonts/mtn-brighter-sans/`, `@font-face` rules in `src/styles/mtn-brighter-sans.css` (imported by `global.css`), family set in `design-tokens.css` `--font-sans`. DM Sans package removed 2026-12-01.
 - React Router 7 (`react-router` package; import from `'react-router'`, not `react-router-dom`).
 - Icons: `lucide-react` (stand-ins until icon exports come from the designers).
 - Planned, added in the step that needs them: Redux Toolkit, axios, universal-cookie, uuid, hls.js.
@@ -51,6 +51,7 @@ src/
   home/                    home screen: banners, content rows
   movies-and-series/       movie and series detail pages, episodes
   video-player/            HLS player, trailers, keep-watching bookmarks
+  catalogue/               real content from the server: requests (catalogue-requests.js), shaping into card/details shapes (shape.js), screen loaders (loaders.js), useServerData cache hook
   live-tv/                 channels, live playback, TV guide
   search/                  search screen + calls
   bundles/                 Get Bundle: plans, subscribe pop-up, subscription history

@@ -1,5 +1,6 @@
-// The Live TV screen: category chips, the featured live programme (All and Sports only),
-// then the list of live channels for the chosen category.
+// The Live TV screen: category chips, the featured channel (what's on now, with Watch Now),
+// then the list of live channels for the chosen category. Real channels and programmes from the
+// server (useLiveTv.js); tapping a row shows that channel in the featured block.
 // This is the PHONE page; on desktop (768px and wider) it shows DesktopLiveTv.jsx instead.
 //
 // Vertical spacing (Figma minus the phone's 47px clock bar):
@@ -9,7 +10,8 @@ import LiveCategoryChips from './LiveCategoryChips.jsx'
 import FeaturedLiveProgram from './FeaturedLiveProgram.jsx'
 import LiveChannelRow from './LiveChannelRow.jsx'
 import DesktopLiveTv from './DesktopLiveTv.jsx'
-import { categories, featuredProgram, channels } from './live-tv-sample-data.js'
+import { useLiveTv, featuredFrom } from './useLiveTv.js'
+import { LoadingScreen, LoadFailed } from '@/shared-ui/LoadingStates.jsx'
 import { useIsDesktop } from '@/helpers/useIsDesktop.js'
 
 export default function LiveTvPage() {
@@ -17,15 +19,20 @@ export default function LiveTvPage() {
   const [category, setCategory] = useState('All')
   // null = nothing tapped yet → the first row in the list counts as selected (as in Figma)
   const [selectedId, setSelectedId] = useState(null)
+  const { data, loading, error, retry } = useLiveTv()
 
   // Desktop gets its own page; only one of the two is ever drawn.
   // (This comes after the hooks above: React needs the same hooks called on every render.)
   if (isDesktop) return <DesktopLiveTv />
+  if (loading) return <div className="pt-[57px]"><LoadingScreen /></div>
+  if (error) return <div className="pt-[57px]"><LoadFailed onRetry={retry} /></div>
 
-  const visibleChannels = category === 'All' ? channels : channels.filter((c) => c.category === category)
-  const showFeatured = category === 'All' || category === featuredProgram.category
-  const listTitle = showFeatured ? 'All Live Channels' : category
+  const { channels, categories } = data
+  const visibleChannels = category === 'All' ? channels : channels.filter((c) => c.categories.includes(category))
   const activeId = visibleChannels.some((c) => c.id === selectedId) ? selectedId : visibleChannels[0]?.id
+  const featuredProgram = featuredFrom(visibleChannels.find((c) => c.id === activeId))
+  const showFeatured = Boolean(featuredProgram)
+  const listTitle = category === 'All' ? 'All Live Channels' : category
 
   const chooseCategory = (name) => {
     setCategory(name)

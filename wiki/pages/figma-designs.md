@@ -66,7 +66,8 @@ Arrows: bright on "Only on MTN TV+" and "Upcoming TV Shows"; faint on "Browse Li
 - Yellow glow ellipse `#C2B801` (decorative). 🔶 LIKELY
 - Secondary text: white at 65% opacity (`#FFFFFF 65%`), 10px, line height 100% — from the user's Figma inspect screenshot. ✅ VERIFIED
   That text's inspect panel says **SF Pro** (Apple's system font, can't be shipped on the web) → we use DM Sans.
-- Font: **DM Sans** (user, 2026-11-19); weights vary per text, so set per element. Loaded from `@fontsource-variable/dm-sans`.
+- 🪦 STALE (2026-12-01): Font: DM Sans (user, 2026-11-19), from `@fontsource-variable/dm-sans`.
+- Font: **MTN Brighter Sans** (MTN brand font, sent by the PM; user chose it 2026-12-01). Weights 200/300/400/500/700/800, upright + italic; no 600, so `font-semibold` renders Bold. Weights vary per text, so set per element. Licensed by Newlyn (newlyn.com/licensing): MTN work only.
 - Card/surface colour: not in Figma → `#1A1A1A` picked by us; the user will tune it.
 
 ## REST access stopped (2026-11-19)

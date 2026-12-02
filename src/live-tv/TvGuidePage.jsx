@@ -2,11 +2,16 @@
 //   7 day tabs (Today, Tomorrow, then weekday names) · channel list · that channel's programmes for that day.
 // The programme on air right now gets a yellow border, a LIVE badge and a Watch button.
 // Desktop: channel list down the left (sizes in design pixels). Phones: channels become a sideways row of chips.
-// No server yet: the programmes are made up by buildGuideShows() in live-tv-sample-data.js.
+// Real channels and programmes from the server: today's come with Live TV's data (useLiveTv.js),
+// other days are asked for when picked.
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
+import { useServerData } from '@/catalogue/useServerData.js'
+import { guide } from '@/catalogue/catalogue-requests.js'
+import { watchPath } from '@/helpers/watch-path.js'
+import { LoadingScreen, LoadFailed } from '@/shared-ui/LoadingStates.jsx'
+import { useLiveTv } from './useLiveTv.js'
 import DesktopLiveBadge from './DesktopLiveBadge.jsx'
-import { channels, buildGuideShows } from './live-tv-sample-data.js'
 
 // Today and the next 6 days, each starting at midnight
 function makeDayTabs() {
@@ -27,13 +32,26 @@ export default function TvGuidePage() {
   const navigate = useNavigate()
   // useMemo: work the days out once, not on every render
   const days = useMemo(makeDayTabs, [])
-  const [channelId, setChannelId] = useState(channels[0].id)
+  const [pickedId, setChannelId] = useState(null)
   const [dayIndex, setDayIndex] = useState(0)
   // Read the clock once when the page opens; good enough to mark what's on now
   const [now] = useState(() => Date.now())
 
+  const live = useLiveTv()
+  const channels = live.data?.channels ?? []
+  const channelId = pickedId ?? channels[0]?.id
   const channel = channels.find((c) => c.id === channelId)
-  const shows = useMemo(() => buildGuideShows(channelId, days[dayIndex].date), [channelId, dayIndex, days])
+  // Today: already loaded with the channels. Another day: ask the server for that channel and day.
+  const day = days[dayIndex].date
+  const otherDay = useServerData(dayIndex > 0 && channelId ? `guide:${channelId}:${day.toDateString()}` : null, () =>
+    guide([channelId], day, new Date(+day + 24 * 3600e3)).then((rows) =>
+      (rows[0]?.shows ?? []).map((s) => ({ id: String(s.id), title: s.title, start: new Date(s.start), end: new Date(s.end) })),
+    ),
+  )
+  const shows = (dayIndex === 0 ? channel?.shows : otherDay.data) ?? []
+
+  if (live.loading) return <div className="pt-[57px] md:bg-[#1b1b1b]"><LoadingScreen /></div>
+  if (live.error) return <div className="pt-[57px] md:bg-[#1b1b1b]"><LoadFailed onRetry={live.retry} /></div>
 
   return (
     <div className="min-h-screen md:bg-[#1b1b1b]">
@@ -98,8 +116,7 @@ export default function TvGuidePage() {
                   {onNow && (
                     <button
                       type="button"
-                      // No player yet: Watch takes you to the channel on the Live TV page
-                      onClick={() => navigate('/live-tv')}
+                      onClick={() => navigate(watchPath('live', channel.uid, channel.channel))}
                       className="shrink-0 rounded-full bg-brand px-3 py-1.5 text-xs font-semibold text-black md:px-[calc(18*var(--d))] md:py-[calc(8*var(--d))] md:text-[calc(14*var(--d))]"
                     >
                       Watch

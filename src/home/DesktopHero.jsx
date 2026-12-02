@@ -1,11 +1,13 @@
 // The big banner at the top of the desktop Home page (MTN TV+ web design; sizes from WONA's hero).
-// Full-width picture, darkened on the left and at the bottom; at the bottom-left: tag, title art,
+// Full-width picture, darkened on the left and at the bottom (a title with only a tall poster gets a
+// blurred copy of it behind and the poster itself on the right); at the bottom-left: tag, title art,
 // "★ 8.6 | TV-MA | 2016", genre chips, description, Watch Now and + My Stuff. Dots bottom-right.
 // Changes slide every 8 seconds. Height: the design's 1117/1728 shape, but never taller than the window.
 // All sizes are design pixels (var(--d)) of the 1728px design.
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { watchPath } from '@/helpers/watch-path.js'
+import { detailsPath } from '@/helpers/details-path.js'
 import { Play, Plus, Star, Check } from 'lucide-react'
 
 const SLIDE_SECONDS = 8
@@ -25,7 +27,23 @@ export default function DesktopHero({ slides }) {
 
   return (
     <section className="relative h-[min(calc(1117*var(--d)),100vh)] w-full overflow-hidden">
-      <img key={slide.id} src={slide.backdrop} alt="" className="absolute inset-0 size-full object-cover object-top" />
+      {slide.hasRealBackdrop === false ? (
+        // No wide picture on the server (only a tall poster): a blurred, darker copy of the poster
+        // fills the banner, and the sharp poster stands on the right — instead of a stretched poster
+        <>
+          <img key={`${slide.id}-blur`} src={slide.backdrop} alt="" className="absolute inset-0 size-full scale-110 object-cover opacity-60 blur-3xl" />
+          <div className="absolute top-[calc(130*var(--d))] right-[calc(160*var(--d))] bottom-[calc(170*var(--d))]">
+            <img
+              key={slide.id}
+              src={slide.backdrop}
+              alt=""
+              className="h-full w-auto rounded-[calc(16*var(--d))] object-cover shadow-[0_calc(30*var(--d))_calc(80*var(--d))_rgba(0,0,0,0.6)]"
+            />
+          </div>
+        </>
+      ) : (
+        <img key={slide.id} src={slide.backdrop} alt="" className="absolute inset-0 size-full object-cover object-top" />
+      )}
       {/* Shading: dark on the left (behind the text) and fading into the page at the bottom */}
       <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/40 to-transparent" />
       <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-b from-transparent to-[#1b1b1b]" />
@@ -42,15 +60,20 @@ export default function DesktopHero({ slides }) {
             <h1 className="text-[calc(56*var(--d))] leading-tight font-bold italic">{slide.title}</h1>
           )}
 
+          {/* ★ rating | age label | year — only the parts the title has, with a thin line between them */}
           <div className="flex items-center gap-[calc(20*var(--d))] text-[calc(20*var(--d))]">
-            <span className="flex items-center gap-[calc(8*var(--d))] text-brand">
-              <Star className="size-[calc(24*var(--d))]" fill="currentColor" />
-              {slide.rating}
-            </span>
-            <span className="h-[calc(24*var(--d))] w-px bg-white/40" />
-            <span className="text-white/85">{slide.maturity}</span>
-            <span className="h-[calc(24*var(--d))] w-px bg-white/40" />
-            <span className="text-white/85">{slide.year}</span>
+            {[
+              slide.rating && (
+                <span key="rating" className="flex items-center gap-[calc(8*var(--d))] text-brand">
+                  <Star className="size-[calc(24*var(--d))]" fill="currentColor" />
+                  {slide.rating}
+                </span>
+              ),
+              slide.maturity && <span key="age" className="text-white/85">{slide.maturity}</span>,
+              slide.year && <span key="year" className="text-white/85">{slide.year}</span>,
+            ]
+              .filter(Boolean)
+              .flatMap((part, i) => (i ? [<span key={`line${i}`} className="h-[calc(24*var(--d))] w-px bg-white/40" />, part] : [part]))}
           </div>
 
           <div className="flex items-center gap-[calc(14*var(--d))]">
@@ -66,7 +89,7 @@ export default function DesktopHero({ slides }) {
           <div className="flex items-stretch gap-[calc(16*var(--d))]">
             <button
               type="button"
-              onClick={() => navigate(watchPath('movie', slide.id, slide.title))}
+              onClick={() => navigate(slide.type === 'show' ? detailsPath(slide) : watchPath('movie', slide.uid || slide.id, slide.title))}
               className="flex h-[calc(55*var(--d))] items-center gap-[calc(10*var(--d))] rounded-full bg-brand px-[calc(26*var(--d))] text-[calc(18*var(--d))] font-medium text-black"
             >
               <span className="flex size-[calc(22*var(--d))] items-center justify-center rounded-full bg-black">

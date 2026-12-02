@@ -2,6 +2,7 @@
 //   ShortCircle 227 round · WideCard 330×179 (Keep Watching / Live On Tv Now) · PosterCard 320×441
 //   (hover shows title, info, Play and +; optional big rank number) · GenreCard 330×155 · ChannelCard 331×191.
 import { Link } from 'react-router'
+import { watchPath } from '@/helpers/watch-path.js'
 import { Play, Plus, Check } from 'lucide-react'
 import { detailsPath } from '@/helpers/details-path.js'
 import { useIsInMyStuff, toggleMyStuff } from '@/my-account/my-stuff-store.js'
@@ -21,8 +22,10 @@ export function ShortCircle({ item }) {
 
 // Keep Watching (yellow progress, play circle) and Live On Tv Now (LIVE badge, red progress)
 export function WideCard({ item, live = false }) {
+  // With `to` (real live channels) the card is a link that plays the channel
+  const Box = item.to ? Link : 'div'
   return (
-    <div className="relative shrink-0 overflow-hidden rounded-[calc(10*var(--d))]" style={{ width: d(330), height: d(179) }}>
+    <Box to={item.to} className="relative block shrink-0 overflow-hidden rounded-[calc(10*var(--d))]" style={{ width: d(330), height: d(179) }}>
       <img src={item.image} alt="" loading="lazy" className="size-full object-cover" />
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/80" />
       {live ? (
@@ -41,7 +44,7 @@ export function WideCard({ item, live = false }) {
       <div className="absolute inset-x-0 bottom-0 h-[calc(6*var(--d))] bg-white/20">
         <div className={`h-full ${live ? 'bg-progress' : 'bg-brand'}`} style={{ width: `${item.progress * 100}%` }} />
       </div>
-    </div>
+    </Box>
   )
 }
 
@@ -114,7 +117,8 @@ export function GenreCard({ item }) {
 export function ChannelCard({ item }) {
   return (
     <Link
-      to="/live-tv"
+      // a real channel plays straight away; the sample ones only open Live TV
+      to={item.uid ? watchPath('live', item.uid, item.title) : '/live-tv'}
       className="relative shrink-0 overflow-hidden rounded-[calc(10*var(--d))] border border-live/60"
       style={{ width: d(331), height: d(191) }}
     >

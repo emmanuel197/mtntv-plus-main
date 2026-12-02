@@ -13,32 +13,8 @@ import OnAirSchedule from './OnAirSchedule.jsx'
 import LiveChannelsSidebar from './LiveChannelsSidebar.jsx'
 import LiveToast from './LiveToast.jsx'
 import { watchPath } from '@/helpers/watch-path.js'
-import { categories, featuredProgram, featuredMatch, channels, onAirToday, scheduleDate } from './live-tv-sample-data.js'
-
-// The curated programme shown before any channel is picked: phone data + the desktop-only scoreboard
-const defaultFeatured = {
-  ...featuredProgram,
-  ...featuredMatch,
-  channelLabel: `${featuredProgram.channelName} · ${featuredProgram.channelNumber}`,
-}
-
-// Turn a channel from the list into the shape the featured block expects.
-// Sample channels have no times or picture of their own, so those come from the default programme.
-function featuredFromChannel(c) {
-  return {
-    isLive: c.isLive,
-    watching: '',
-    channelLogo: c.logo,
-    channelLabel: c.channel,
-    titleLines: [c.title],
-    // Only the AFCON match has a real picture; the others show their logo
-    image: c.title.includes('AFCON') ? featuredMatch.image : null,
-    startTime: featuredProgram.startTime,
-    endTime: featuredProgram.endTime,
-    remaining: featuredProgram.remaining,
-    progress: c.progress,
-  }
-}
+import { useLiveTv, featuredFrom } from './useLiveTv.js'
+import { LoadingScreen, LoadFailed } from '@/shared-ui/LoadingStates.jsx'
 
 export default function DesktopLiveTv() {
   const navigate = useNavigate()
@@ -52,16 +28,22 @@ export default function DesktopLiveTv() {
   // useCallback keeps the same function between renders, so the toast's timer isn't restarted every render
   const closeToast = useCallback(() => setToast(''), [])
 
+  const { data, loading, error, retry } = useLiveTv()
+  const channels = data?.channels ?? []
+  const categories = data?.categories ?? ['All']
+  const onAirToday = data?.schedule ?? []
+  const scheduleDate = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
+
   const q = query.trim().toLowerCase()
   const visibleChannels = channels.filter(
     (c) =>
-      (category === 'All' || c.category === category) &&
+      (category === 'All' || c.categories.includes(category)) &&
       (!q || c.channel.toLowerCase().includes(q) || c.title.toLowerCase().includes(q)),
   )
-  const showFeatured = category === 'All' || category === featuredProgram.category
-  const selected = channels.find((c) => c.id === selectedId)
-  const featured = selected ? featuredFromChannel(selected) : defaultFeatured
   const activeId = visibleChannels.some((c) => c.id === selectedId) ? selectedId : visibleChannels[0]?.id
+  // The featured block shows the clicked channel, or the first one in the list
+  const featured = featuredFrom(channels.find((c) => c.id === selectedId) ?? visibleChannels[0])
+  const showFeatured = Boolean(featured)
 
   const chooseCategory = (name) => {
     setCategory(name)
@@ -76,13 +58,16 @@ export default function DesktopLiveTv() {
 
   // A schedule row only knows its channel's name, so look the live channel up by name
   const openScheduleRow = (row) => {
-    const channel = channels.find((c) => c.id === row.id || c.channel === row.channel)
+    const channel = channels.find((c) => c.id === row.channelId || c.channel === row.channel)
     if (channel) stageChannel(channel)
     else setToast(`${row.channel} isn't on air right now`)
   }
 
   const scheduleAction = (row) =>
     setToast(row.when === 'earlier' ? `Replay of "${row.title}" comes soon` : `Reminder set for "${row.title}" at ${row.time}`)
+
+  if (loading) return <div className="bg-[#1b1b1b]"><LoadingScreen /></div>
+  if (error) return <div className="bg-[#1b1b1b]"><LoadFailed onRetry={retry} /></div>
 
   return (
     // overflow-clip (not -hidden) trims the glows without making this box scrollable,

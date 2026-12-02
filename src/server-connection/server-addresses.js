@@ -18,6 +18,8 @@ export const crm = {
   checkCode: () => `${CRM}/api/otp/?operator_uid=${operator()}&mode=validate`,
   createAccount: () => `${CRM}/api/subscriber/?operator_uid=${operator()}`,
   setPassword: (username) => `${CRM}/api/subscriber/?operator_uid=${operator()}&subscriber_uid=${encodeURIComponent(username)}`,
+  // Buy a bundle (answers with a billing page address to send the person to)
+  purchase: () => `${CRM}/api/purchase/?operator_uid=${operator()}`,
   // The person's bundles that are running now (WONA uses this to decide if a video may play)
   activeBundles: (username) =>
     `${CRM}/api/orders/?operator_uid=${operator()}&subscriber_uid=${encodeURIComponent(username)}&limit=30&status=Active`,

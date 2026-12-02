@@ -103,14 +103,17 @@ export function DesktopDetailsHero({ details, inMyStuff, onWatch, onTrailer, onT
               </span>
               Watch Now
             </button>
-            <button
-              type="button"
-              onClick={onTrailer}
-              className="flex items-center gap-[calc(8*var(--d))] rounded-full bg-[#535352]/90 px-[calc(22*var(--d))] text-[calc(18*var(--d))] font-medium hover:bg-[#636362]"
-            >
-              <Clapperboard className="size-[calc(20*var(--d))]" />
-              Trailer
-            </button>
+            {/* hasTrailer is false only for real titles the server says have no trailer */}
+            {details.hasTrailer !== false && (
+              <button
+                type="button"
+                onClick={onTrailer}
+                className="flex items-center gap-[calc(8*var(--d))] rounded-full bg-[#535352]/90 px-[calc(22*var(--d))] text-[calc(18*var(--d))] font-medium hover:bg-[#636362]"
+              >
+                <Clapperboard className="size-[calc(20*var(--d))]" />
+                Trailer
+              </button>
+            )}
             <button
               type="button"
               onClick={onToggleMyStuff}
@@ -182,10 +185,12 @@ export function PhoneDetailsHero({ details, inMyStuff, onWatch, onTrailer, onTog
             <Play size={14} fill="currentColor" />
             Watch Now
           </button>
-          <button type="button" onClick={onTrailer} className="flex items-center gap-1.5 rounded-full bg-[#535352]/90 px-[18px] py-2.5 text-[13px] font-medium">
-            <Clapperboard size={14} />
-            Trailer
-          </button>
+          {details.hasTrailer !== false && (
+            <button type="button" onClick={onTrailer} className="flex items-center gap-1.5 rounded-full bg-[#535352]/90 px-[18px] py-2.5 text-[13px] font-medium">
+              <Clapperboard size={14} />
+              Trailer
+            </button>
+          )}
           <button
             type="button"
             onClick={onToggleMyStuff}

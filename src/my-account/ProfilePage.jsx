@@ -9,6 +9,7 @@ import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { Minus, Plus } from 'lucide-react'
 import { isSignedIn } from '@/auth/session.js'
+import { formatPrice } from '@/bundles/bundle-plans.js'
 import { sampleProfile, currentPlan, sampleDevices, supportRows, sampleFaqs } from './account-sample-data.js'
 import { BackButton } from './AccountUi.jsx'
 
@@ -70,7 +71,7 @@ function ProfileTab() {
 // The bundle you're on now, with links to change it or see past bundles
 function PlanTab() {
   const rows = [
-    ['Price', `${currentPlan.currency} ${currentPlan.price.toFixed(2)}`],
+    ['Price', formatPrice(currentPlan.price, currentPlan.currency)],
     ['Type', currentPlan.kind],
     ['Started', currentPlan.startedOn],
     ['Renews', currentPlan.renewsOn],

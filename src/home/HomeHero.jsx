@@ -7,6 +7,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { watchPath } from '@/helpers/watch-path.js'
+import { detailsPath } from '@/helpers/details-path.js'
 import { Play, Plus } from 'lucide-react'
 import CategoryTabs from '@/shared-ui/CategoryTabs.jsx'
 
@@ -88,7 +89,7 @@ export default function HomeHero({ slides }) {
         <div className="flex items-center gap-1.5">
           <button
             type="button"
-            onClick={() => navigate(watchPath('movie', slide.id, slide.title))}
+            onClick={() => navigate(slide.type === 'show' ? detailsPath(slide) : watchPath('movie', slide.uid || slide.id, slide.title))}
             className="flex h-9 w-[106px] items-center justify-center gap-1.5 rounded-full bg-brand text-sm font-bold text-black italic"
           >
             <Play size={12} fill="currentColor" />

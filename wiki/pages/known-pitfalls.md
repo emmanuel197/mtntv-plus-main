@@ -121,3 +121,22 @@ AfriPlay render order: banners → 1st VOD category → 1st channel category →
 - A test number is flagged per operator + username (WONA's `0000000000` works only as `ecozw0000000000` on `econetzw`). It doesn't carry over to other operators.
 - The shared default password is the same on `mtnssd` as in `.env.local`.
 
+## Buying bundles (mtnssd, 2026-12-01)
+- Purchase = CRM `POST /api/purchase/?operator_uid=mtnssd` with `{subscriber_uid, subscription_type:'one-off', email, bill, product_id, medium:'web'}`. `bill:false` = test order, no charge; the app sends it unless `VITE_BILLING=true` (must be `true` on the live site).
+- It takes ~60 s to answer (62 s measured). A 20 s timeout gives up while the server still completes the order, so the person may retry and buy twice. `bundles/buy-bundle.js` waits 90 s.
+- Test-order answer: `{status:'ok', message:'package activated successfully', active_pack:true, expires:'…Z'}`, no `redirect_url`. Packages granted for Daily: `mtnv24hourtv`, `mtntv24hourvod`, ….
+- Order dates/times from `/api/orders/` are UTC. Parse as `${date}T${time}Z`, never as local time (South Sudan is UTC+2).
+- The test account `mtnss999999999` has 2 Daily Delight test orders from 2026-12-01 (active until 2026-12-02 ~14:17 UTC).
+
+## Catalogue and playback (mtnssd, verified 2026-12-02)
+- Login gives `user_id`; packages `GET v1/mtnssd/users/{uid}/packages?device_class=desktop` (29 ids for the test account). Every listing below needs `?packages=`.
+- Movies: `users/{uid}/movies?packages` (195). Details: `users/{uid}/movies/{id}`: `title, description, cast` (one comma string), `movie_genres` (ids → `v1/mtnssd/genres`), `age_rating_id` (→ `v1/mtnssd/age_ratings` `.value`), `duration` (minutes), `image_store_id`, `movie_image_stores` (often empty), `trailer_uid`.
+- Series: `users/{uid}/series?packages` gives ids only. Details: **`users/{uid}/series/{id}`** (the non-user `v1/mtnssd/series/{id}` errors, and `series?series_id=` returns 0). Seasons `[{number, episodes:[{id, number, title, duration, image_store:[{image_store_id}]}]}]`. Episode titles already contain the series name ("Dare To Marry S1:E1").
+- Category rows: `v3/mtnssd/categories/vod?packages` (names, counts) + `v1/mtnssd/categories/vod/content?packages&categories=` (items: `id, uid, type movie|series, title, image_id, year, critics_rating`).
+- Channels: `v2/mtnssd/channels?packages` (28; logos in `logos.CARD`). Categories `v1/mtnssd/categories/channels` (`All`, `Featured` are catch-alls). Guide `v2/mtnssd/shows/grid/lite?channels&start_date&end_date` (UTC ISO).
+- Video links: movie by **uid** (`vod/movies/longonyo`; the number gives 4044 "not found"), episode by **number** (`vod/episodes/300`), live by channel **uid** (`live/channels/mtnlive`), trailers `vod/trailers/movies/{movie id}` / `vod/trailers/episodes/{episode id}`. All → `data.url` (.m3u8).
+- Movies/episodes stream from `ott.tvanywhereafrica.com:28182` (works). Live streams from `mtnssedge1.tvanywhereafrica.com:11610`: that server sometimes drops a connection (retry the stream list), and right now its live playlists point at old recordings that 404 (open question 15).
+- hls.js: give the manifest/playlist loads a retry policy (default retries them once); on a fatal manifest error call `loadSource(src)` again. `startLoad()` doesn't reload the manifest, so the player sits at 0:00 silently.
+- Pictures: `v1/global/images/{id}?accessKey=` works for `image_id`, `image_store_id` and channel logo ids.
+- Home banners (`users/{uid}/banners`) are mostly bundle adverts with internal titles ("MTN-HOME-2") and no link. Not used for the hero; the hero uses the "Current/Latest on MTN TV+" category.
+

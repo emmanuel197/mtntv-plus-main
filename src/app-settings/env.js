@@ -14,4 +14,8 @@ export const env = {
   bypassAuth: read('VITE_BYPASS_AUTH') === 'true',
   // The hidden shared password behind phone + code sign-in (never shown to users)
   defaultPassword: read('VITE_DEFAULT_PASSWORD'),
+  // Charge people for real when they buy a bundle? Only the exact word "true" does.
+  // Anything else (or unset) = test orders: the CRM records the purchase but bills no one.
+  // Must be VITE_BILLING=true on the live site.
+  billing: read('VITE_BILLING') === 'true',
 }

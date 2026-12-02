@@ -26,5 +26,5 @@
   --spacing-page: 23px;
 
   /* Weights vary per text in the designs; use font-normal / font-medium / font-bold etc. per element */
-  --font-sans: "DM Sans Variable", "DM Sans", system-ui, sans-serif;
+  --font-sans: "MTN Brighter Sans", system-ui, sans-serif;
 }

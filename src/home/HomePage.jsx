@@ -1,7 +1,13 @@
-// The Home screen. Phones: hero banner on top, then the rows in the order the mobile Figma shows them
-// (sample data from home-sample-data.js). Screens 768px and wider: the web design (DesktopHome.jsx).
-// Real server data replaces the sample files in Step 5.
+// The Home screen. Phones: hero banner on top, then the rows in the Figma's order, filled with real
+// content from the server (useHomeContent.js). Screens 768px and wider: the web design (DesktopHome.jsx).
+// Still sample: MTN TV+ Shorts and Keep Watching (no server feed for them yet), and the promo banner.
+// Signed out: a welcome card instead (SignedOutHome.jsx) — the server shows content only to signed-in people.
+import { Link } from 'react-router'
 import { useIsDesktop } from '@/helpers/useIsDesktop.js'
+import { useSignedIn } from '@/auth/session.js'
+import SignedOutHome from './SignedOutHome.jsx'
+import { detailsPath } from '@/helpers/details-path.js'
+import { LoadingScreen, LoadFailed } from '@/shared-ui/LoadingStates.jsx'
 import DesktopHome from './DesktopHome.jsx'
 import ContentRow from '@/shared-ui/ContentRow.jsx'
 import PosterCard from '@/shared-ui/PosterCard.jsx'
@@ -12,7 +18,8 @@ import LiveNowCard from './LiveNowCard.jsx'
 import TopTenCard from './TopTenCard.jsx'
 import ChannelTile from './ChannelTile.jsx'
 import PromoBanner from './PromoBanner.jsx'
-import * as data from './home-sample-data.js'
+import * as sample from './home-sample-data.js'
+import { useHomeContent } from './useHomeContent.js'
 
 // Small yellow "NEW" badge next to the Shorts title
 const NewBadge = () => (
@@ -23,14 +30,30 @@ const NewBadge = () => (
 // Red dot in front of "Live on MTN TV+ Now"
 const LiveDot = () => <span className="size-3.5 rounded-full bg-gradient-to-br from-[#ff6b6b] to-[#c4161c]" />
 
+// A poster that opens its details page
+const Poster = ({ item }) => (
+  <Link to={detailsPath(item)} className="shrink-0">
+    <PosterCard image={item.image} title={item.title} />
+  </Link>
+)
+
 export default function HomePage() {
   // Draw only one version, never both
   const isDesktop = useIsDesktop()
-  if (isDesktop) return <DesktopHome />
+  const signedIn = useSignedIn()
+  // Signed out: nothing to load (the server only answers signed-in people)
+  const { data, loading, error, retry } = useHomeContent(signedIn)
+  if (!signedIn) return <SignedOutHome />
+  if (isDesktop) return <DesktopHome data={data} loading={loading} error={error} retry={retry} />
+
+  if (loading) return <LoadingScreen />
+  if (error) return <LoadFailed onRetry={retry} />
+  // The promo banner sits after the second category row, like the Figma
+  const [firstRows, laterRows] = [data.rows.slice(0, 2), data.rows.slice(2)]
 
   return (
     <div className="relative">
-      <HomeHero slides={data.heroSlides} />
+      {data.hero.length > 0 && <HomeHero slides={data.hero} />}
 
       {/* Soft yellow glows behind the rows (Figma "Ellipse 2/4/5"; positions measured from the hero's bottom).
           `relative` on the rows box below keeps the rows above the glows. */}
@@ -41,48 +64,58 @@ export default function HomePage() {
       </div>
 
       {/* Figma: 16px between rows */}
-      <div className="relative mt-1 flex flex-col gap-4">
+      <div className={`relative flex flex-col gap-4 ${data.hero.length ? 'mt-1' : 'pt-[66px]'}`}>
         <ContentRow title={<span className="flex items-center">MTN TV+ Shorts<NewBadge /></span>} gap={12}>
-          {data.shorts.map((s) => <ShortsPreviewCard key={s.id} {...s} />)}
+          {sample.shorts.map((s) => <ShortsPreviewCard key={s.id} {...s} />)}
         </ContentRow>
 
         <ContentRow title="Keep Watching" gap={8}>
-          {data.keepWatching.map((k) => <KeepWatchingCard key={k.id} {...k} />)}
+          {sample.keepWatching.map((k) => <KeepWatchingCard key={k.id} {...k} />)}
         </ContentRow>
 
-        <ContentRow title="Because You Watched">
-          {data.becauseYouWatched.map((p) => <PosterCard key={p.id} {...p} />)}
-        </ContentRow>
+        {data.live.length > 0 && (
+          <ContentRow title="Live on MTN TV+ Now" icon={<LiveDot />} gap={8}>
+            {data.live.map((c) => (
+              <Link key={c.id} to={c.to} className="shrink-0">
+                <LiveNowCard image={c.image} background="#111" channel={c.title} title={c.subtitle} progress={c.progress} />
+              </Link>
+            ))}
+          </ContentRow>
+        )}
 
-        <ContentRow title="Live on MTN TV+ Now" icon={<LiveDot />} gap={8}>
-          {data.liveNow.map((l) => <LiveNowCard key={l.id} {...l} />)}
-        </ContentRow>
+        {data.topTen && (
+          <ContentRow title={data.topTen.name}>
+            {data.topTen.items.map((t, i) => (
+              <Link key={t.id} to={detailsPath(t)} className="shrink-0">
+                <TopTenCard rank={i + 1} image={t.image} title={t.title} />
+              </Link>
+            ))}
+          </ContentRow>
+        )}
 
-        <ContentRow title="Top 10 Movies & Shows">
-          {data.topTen.map((t, i) => <TopTenCard key={t.id} rank={i + 1} {...t} />)}
-        </ContentRow>
+        {firstRows.map((row) => (
+          <ContentRow key={row.id} title={row.name}>
+            {row.items.map((t) => <Poster key={t.id} item={t} />)}
+          </ContentRow>
+        ))}
 
-        <ContentRow title="New Release on MTN TV+">
-          {data.newReleases.map((p) => <PosterCard key={p.id} {...p} />)}
-        </ContentRow>
+        {data.channels.length > 0 && (
+          <ContentRow title="Browse Live Channels" arrow="dim" gap={8}>
+            {data.channels.map((c) => (
+              <Link key={c.id} to={c.to} className="shrink-0">
+                <ChannelTile image={c.image} name={c.title} />
+              </Link>
+            ))}
+          </ContentRow>
+        )}
 
-        <ContentRow title="Browse Live Channels" arrow="dim" gap={8}>
-          {data.liveChannels.map((c) => <ChannelTile key={c.id} {...c} />)}
-        </ContentRow>
+        <PromoBanner {...sample.promo} />
 
-        <ContentRow title="Trending Now" arrow="dim">
-          {data.trendingNow.map((p) => <PosterCard key={p.id} {...p} />)}
-        </ContentRow>
-
-        <PromoBanner {...data.promo} />
-
-        <ContentRow title="Only on MTN TV+" arrow="bright">
-          {data.onlyOnMtn.map((p) => <PosterCard key={p.id} {...p} />)}
-        </ContentRow>
-
-        <ContentRow title="Upcoming TV Shows" arrow="bright">
-          {data.upcomingShows.map((p) => <PosterCard key={p.id} {...p} width={243} height={303} className="rounded-lg" />)}
-        </ContentRow>
+        {laterRows.map((row) => (
+          <ContentRow key={row.id} title={row.name} arrow="bright">
+            {row.items.map((t) => <Poster key={t.id} item={t} />)}
+          </ContentRow>
+        ))}
       </div>
     </div>
   )

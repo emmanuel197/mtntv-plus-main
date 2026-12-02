@@ -6,18 +6,16 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ChevronLeft } from 'lucide-react'
-import { operator } from '@/app-settings/operators.js'
 import { isSignedIn } from '@/auth/session.js'
 import SignInPrompt from '@/auth/SignInPrompt.jsx'
 import PlanCard from './PlanCard.jsx'
 import SubscribeDialog from './SubscribeDialog.jsx'
-import { bundlePlans, isMtnOperator } from './bundle-plans.js'
+import { bundlePlans } from './bundle-plans.js'
 
 export default function BundlesPage() {
   const navigate = useNavigate()
   const [chosenPlan, setChosenPlan] = useState(null)
   const [askSignIn, setAskSignIn] = useState(false)
-  const isMtn = isMtnOperator(operator.username_prefix)
 
   const subscribe = (plan) => (isSignedIn() ? setChosenPlan(plan) : setAskSignIn(true))
 
@@ -43,16 +41,16 @@ export default function BundlesPage() {
         {/* phone: one column · desktop: 360-wide cards in a row that wraps */}
         <div className="mt-5 flex flex-col gap-3.5 md:mt-[calc(32*var(--d))] md:flex-row md:flex-wrap md:gap-[calc(24*var(--d))]">
           {bundlePlans.map((plan) => (
-            <PlanCard key={plan.uid} plan={plan} showDataBonus={isMtn} onSubscribe={() => subscribe(plan)} />
+            <PlanCard key={plan.uid} plan={plan} onSubscribe={() => subscribe(plan)} />
           ))}
         </div>
 
         <div className="mt-5 flex flex-col gap-1 text-[11px] text-white/45 md:mt-[calc(32*var(--d))] md:gap-[calc(4*var(--d))] md:text-[calc(14*var(--d))]">
           <p>MTN TV+ Terms of Use apply for all bundles</p>
-          <p>*Data bundles are available only for MTN subscribers</p>
+          <p>Prices in South Sudanese pounds (SSP)</p>
         </div>
 
-        {chosenPlan && <SubscribeDialog plan={chosenPlan} isMtn={isMtn} onClose={() => setChosenPlan(null)} />}
+        {chosenPlan && <SubscribeDialog plan={chosenPlan} onClose={() => setChosenPlan(null)} />}
         {askSignIn && <SignInPrompt onClose={() => setAskSignIn(false)} />}
       </div>
     </div>

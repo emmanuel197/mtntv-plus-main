@@ -1,0 +1,100 @@
+/* MTN Brighter Sans — MTN's brand font (from the PM, 2026-12-01). Licensed to MTN by Newlyn
+   (newlyn.com/licensing): use it only for MTN work, never in other projects.
+   12 files = 6 weights x upright/italic, .woff2 only (every modern browser reads it).
+   There is no SemiBold file, so `font-semibold` (600) is drawn with Bold (700) — the browser's nearest. */
+
+@font-face {
+  font-family: "MTN Brighter Sans";
+  src: url("./fonts/mtn-brighter-sans/MTNBrighterSans-ExtraLight.woff2") format("woff2");
+  font-weight: 200;
+  font-style: normal;
+  font-display: swap; /* show text straight away in the fallback font, then swap in */
+}
+
+@font-face {
+  font-family: "MTN Brighter Sans";
+  src: url("./fonts/mtn-brighter-sans/MTNBrighterSans-ExtraLightItalic.woff2") format("woff2");
+  font-weight: 200;
+  font-style: italic;
+  font-display: swap; /* show text straight away in the fallback font, then swap in */
+}
+
+@font-face {
+  font-family: "MTN Brighter Sans";
+  src: url("./fonts/mtn-brighter-sans/MTNBrighterSans-Light.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap; /* show text straight away in the fallback font, then swap in */
+}
+
+@font-face {
+  font-family: "MTN Brighter Sans";
+  src: url("./fonts/mtn-brighter-sans/MTNBrighterSans-LightItalic.woff2") format("woff2");
+  font-weight: 300;
+  font-style: italic;
+  font-display: swap; /* show text straight away in the fallback font, then swap in */
+}
+
+@font-face {
+  font-family: "MTN Brighter Sans";
+  src: url("./fonts/mtn-brighter-sans/MTNBrighterSans-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap; /* show text straight away in the fallback font, then swap in */
+}
+
+@font-face {
+  font-family: "MTN Brighter Sans";
+  src: url("./fonts/mtn-brighter-sans/MTNBrighterSans-RegularItalic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap; /* show text straight away in the fallback font, then swap in */
+}
+
+@font-face {
+  font-family: "MTN Brighter Sans";
+  src: url("./fonts/mtn-brighter-sans/MTNBrighterSans-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap; /* show text straight away in the fallback font, then swap in */
+}
+
+@font-face {
+  font-family: "MTN Brighter Sans";
+  src: url("./fonts/mtn-brighter-sans/MTNBrighterSans-MediumItalic.woff2") format("woff2");
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap; /* show text straight away in the fallback font, then swap in */
+}
+
+@font-face {
+  font-family: "MTN Brighter Sans";
+  src: url("./fonts/mtn-brighter-sans/MTNBrighterSans-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap; /* show text straight away in the fallback font, then swap in */
+}
+
+@font-face {
+  font-family: "MTN Brighter Sans";
+  src: url("./fonts/mtn-brighter-sans/MTNBrighterSans-BoldItalic.woff2") format("woff2");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap; /* show text straight away in the fallback font, then swap in */
+}
+
+@font-face {
+  font-family: "MTN Brighter Sans";
+  src: url("./fonts/mtn-brighter-sans/MTNBrighterSans-ExtraBold.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap; /* show text straight away in the fallback font, then swap in */
+}
+
+@font-face {
+  font-family: "MTN Brighter Sans";
+  src: url("./fonts/mtn-brighter-sans/MTNBrighterSans-ExtraBoldItalic.woff2") format("woff2");
+  font-weight: 800;
+  font-style: italic;
+  font-display: swap; /* show text straight away in the fallback font, then swap in */
+}

@@ -7,16 +7,16 @@ import profileAvatar from './sample-images/profile-avatar.webp'
 export const sampleProfile = {
   firstName: 'Kwame',
   lastName: 'Mensah',
-  phone: '+233 24 123 4567',
+  phone: '+211 922 098 765',
   avatar: profileAvatar,
 }
 
 // The bundle the person is on now (names match src/bundles/bundle-plans.js)
 export const currentPlan = {
-  name: 'Daily Max',
-  price: 5.0,
-  currency: 'GH₵',
-  kind: 'Auto-Renewal',
+  name: 'Daily Delight',
+  price: 3500,
+  currency: 'SSP',
+  kind: 'Auto-renew',
   startedOn: '20 Nov 2026, 9:00 AM',
   renewsOn: '21 Nov 2026, 9:00 AM',
 }
@@ -48,10 +48,10 @@ export const sampleFaqs = [
 
 // ── Subscription history (WONA lists these from the CRM) ──
 export const sampleHistory = [
-  { id: 'h1', name: 'Daily Max', date: '20 Nov 2026', price: 5.0, currency: 'GH₵', status: 'Active' },
-  { id: 'h2', name: 'Weekly Wonder', date: '12 Nov 2026', price: 25.0, currency: 'GH₵', status: 'Expired' },
-  { id: 'h3', name: 'Daily Cinema', date: '05 Nov 2026', price: 2.5, currency: 'GH₵', status: 'Expired' },
-  { id: 'h4', name: 'Monthly Magic', date: '02 Oct 2026', price: 75.0, currency: 'GH₵', status: 'Expired' },
+  { id: 'h1', name: 'Daily Delight', date: '20 Nov 2026', price: 3500, currency: 'SSP', status: 'Active' },
+  { id: 'h2', name: 'Weekly Wonder', date: '12 Nov 2026', price: 16600, currency: 'SSP', status: 'Expired' },
+  { id: 'h3', name: 'Three-day Thrills', date: '05 Nov 2026', price: 8100, currency: 'SSP', status: 'Expired' },
+  { id: 'h4', name: 'Monthly Magic', date: '02 Oct 2026', price: 59300, currency: 'SSP', status: 'Expired' },
 ]
 
 // ── My Library: titles rented (watch within a time window) or bought (keep forever) ──

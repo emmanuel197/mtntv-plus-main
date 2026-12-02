@@ -16,7 +16,8 @@ export const MIN_QUERY_LENGTH = 2
 
 // What a first-time visitor sees under "Recent Searches" (after that, their own searches are remembered)
 // Same samples as AfriPlay's Search (they're in the shared catalogue, so tapping one finds results)
-export const startingRecentSearches = ['Action', 'Comedy', 'Prison Break', 'Vis a Vis', 'Squid Game', 'Baby Driver', 'Drama']
+// Recent searches start empty: they fill as the person searches (kept per browser)
+export const startingRecentSearches = []
 
 export const trendingSearches = ['Soyayya Ruwan Zuma', 'Chief of War', 'The Chi', '1992', 'Sweet Home']
 

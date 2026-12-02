@@ -15,7 +15,7 @@ import profileAvatar from './sample-images/profile-avatar.webp'
 import DesktopMorePage from './DesktopMorePage.jsx'
 
 // Sample profile until the account call (Step 3)
-const profile = { name: 'Kwame Mensah', avatar: profileAvatar, plan: 'Daily Max' }
+const profile = { name: 'Kwame Mensah', avatar: profileAvatar, plan: 'Daily Delight' }
 
 function Tile({ icon, title, subtitle, onClick }) {
   return (

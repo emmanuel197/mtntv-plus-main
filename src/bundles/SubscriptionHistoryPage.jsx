@@ -9,6 +9,7 @@ import { Link, useNavigate } from 'react-router'
 import { ChevronLeft, X } from 'lucide-react'
 import { isSignedIn } from '@/auth/session.js'
 import { sampleHistory } from '@/my-account/account-sample-data.js'
+import { formatPrice } from './bundle-plans.js'
 
 // "?empty" in the address shows the no-bundles card, for testing (as in WONA)
 const previewEmpty = () => new URLSearchParams(window.location.search).has('empty')
@@ -16,7 +17,7 @@ const previewEmpty = () => new URLSearchParams(window.location.search).has('empt
 const yellowButton =
   'flex h-10 items-center rounded-full bg-brand px-5 text-[13px] font-semibold text-black hover:opacity-90 md:h-[calc(48*var(--d))] md:px-[calc(28*var(--d))] md:text-[calc(16*var(--d))]'
 
-// "Cancel Daily Max?" pop-up. Cancelling on the server comes in Step 3, so "Yes" just says so.
+// "Cancel Daily Delight?" pop-up. Cancelling on the server comes in Step 3, so "Yes" just says so.
 function CancelDialog({ sub, onClose }) {
   const [done, setDone] = useState(false)
   return (
@@ -126,7 +127,7 @@ export default function SubscriptionHistoryPage() {
                     <div className="flex min-w-0 flex-col gap-1.5 md:gap-[calc(8*var(--d))]">
                       <span className="text-sm leading-none font-semibold md:text-[calc(18*var(--d))]">{sub.name}</span>
                       <span className="text-[11px] leading-none text-white/55 md:text-[calc(14*var(--d))]">
-                        {sub.date} · {sub.currency} {sub.price.toFixed(2)} ·{' '}
+                        {sub.date} · {formatPrice(sub.price, sub.currency)} ·{' '}
                         <span className={sub.status === 'Active' ? 'text-[#53cf7b]' : ''}>{sub.status}</span>
                       </span>
                     </div>
